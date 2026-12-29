@@ -44,6 +44,16 @@ The pages ask for data only through the `RecordService` interface in `src/datalo
 
 With real sign-in, only users with the Data Loader role can open these pages.
 
+## Doctor pages
+
+In mock mode, open http://localhost:5173/doctor. The patients are made up and come from `src/doctor/mockPatients.ts`. The Data Loader and Doctor pages keep separate made-up data until the backend exists, so a change in one does not show in the other.
+
+The pages ask for data only through the `DoctorService` interface in `src/doctor/DoctorService.ts`. The diagnosis questions are in `src/doctor/diagnosisForm.ts`: Form 05 plus the HMB questions, which the study doctors must confirm.
+
+Biomarkers (Chicago lab results) can be typed in or uploaded as `.xlsx` or `.csv`. The protocol lets only the Principal Investigator and co-investigators see them, so the pages need `canSeeBiomarkers` on the signed-in user. Mock mode turns it on. The backend must not send these results to anyone else. Units, limits and the file's column names in `src/doctor/biomarkers.ts` and `biomarkerFile.ts` must be confirmed by the Chicago lab.
+
+The AI result is hidden until the doctor saves a complete diagnosis. The results shown are samples, because no model exists yet.
+
 ## Environment values
 
 Every `VITE_` value is visible in the browser. Never put a secret in one.

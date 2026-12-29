@@ -12,12 +12,13 @@ import { Icon } from './Icon';
 import { formatDateTime, type Notification } from './records';
 
 interface NotificationsMenuProps {
+  recordsPath: string;
   notifications: Notification[];
   onRead: (ids: string[]) => void;
 }
 
-/** The bell. It lists messages from the doctor and the administrator. */
-export function NotificationsMenu({ notifications, onRead }: NotificationsMenuProps) {
+/** The bell. It lists messages from the other roles. */
+export function NotificationsMenu({ recordsPath, notifications, onRead }: NotificationsMenuProps) {
   const navigate = useNavigate();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const unread = notifications.filter(({ read }) => !read);
@@ -75,7 +76,7 @@ export function NotificationsMenu({ notifications, onRead }: NotificationsMenuPr
             onClick={() => {
               if (!read) onRead([id]);
               setAnchor(null);
-              if (studyId) void navigate(`/dataloader/participants/${studyId}`);
+              if (studyId) void navigate(`${recordsPath}/${studyId}`);
             }}
             sx={{
               display: 'flex',

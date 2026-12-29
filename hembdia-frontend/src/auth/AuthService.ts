@@ -9,6 +9,11 @@ export interface AuthUser {
   name: string;
   /** Null means the account has no recognised role and is waiting for approval. */
   role: Role | null;
+  /**
+   * True only for the Principal Investigator and co-investigators, who alone may see the Chicago
+   * lab results. It comes from the login token, and the backend must check it again.
+   */
+  canSeeBiomarkers?: boolean;
 }
 
 export type AuthState =

@@ -310,18 +310,11 @@ describe('forms from the study document', () => {
   it('moves through the survey one section at a time, and follows the answers', async () => {
     renderApp(path('/participants/KEN-011/survey'));
     expect(await screen.findByRole('heading', { name: 'Background' })).toBeInTheDocument();
-    expect(screen.getByText(/Section 1 of 17/)).toBeInTheDocument();
+    expect(screen.getByText(/Section 1 of 11/)).toBeInTheDocument();
     await user.click(button(/^Pregnancy history/));
     expect(screen.queryByText('Number of pregnancies')).not.toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText('Ever been pregnant?'), 'Yes');
     expect(screen.getByText('Number of pregnancies')).toBeInTheDocument();
-  });
-
-  it('warns straight away about an answer that needs the nurse', async () => {
-    renderApp(path('/participants/KEN-011/survey'));
-    await user.click(await screen.findByRole('button', { name: /^Mood/ }));
-    await user.selectOptions(screen.getByLabelText(/better off dead/), 'Several days');
-    expect(screen.getByText(/Tell the study nurse now/)).toBeInTheDocument();
   });
 
   it('keeps "None" apart from other answers', async () => {

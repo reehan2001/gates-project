@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cleanValues, kisumuNow } from './fields';
-import { auditScore, dastScore, getReferrals, phqScore } from './crf/survey';
+import { surveyGroups } from './crf/survey';
 import { checkForm, forms, type FormKey } from './forms';
 import { checkLabFile, LAB_COLUMNS, labTemplate, parseCsv } from './labFile';
 import { createMockRecordService } from './mockRecordService';
@@ -95,45 +95,12 @@ describe('screening form', () => {
   });
 });
 
-describe('survey scores and referrals', () => {
-  const all = (prefix: string, count: number, answer: string) =>
-    Object.fromEntries(Array.from({ length: count }, (_, i) => [`${prefix}${i + 1}`, answer]));
-
-  it('scores PHQ-9 from 0 to 27, not from the numbers printed on the form', () => {
-    expect(phqScore(all('phq', 9, 'not-at-all'))).toBe(0);
-    expect(phqScore(all('phq', 9, 'nearly-every-day'))).toBe(27);
-    expect(phqScore(all('phq', 9, 'declined'))).toBe(0);
-  });
-
-  it('scores AUDIT from 0 to 40', () => {
-    const most = {
-      ...all('audit', 8, 'every-day'),
-      audit1: 'four-or-more-times-per-week',
-      audit2: '10-or-more',
-      audit3: 'daily-or-almost-daily',
-      audit9: 'yes-during-the-last-year',
-      audit10: 'yes-during-the-last-year',
-    };
-    expect(auditScore(most)).toBe(40);
-    expect(auditScore({ ...most, audit1: 'never' })).toBe(0);
-  });
-
-  it('scores DAST-10 with the reversed question', () => {
-    expect(dastScore(all('dast', 10, 'yes'))).toBe(9);
-    expect(dastScore({ ...all('dast', 10, 'yes'), dast3: 'no' })).toBe(10);
-    expect(dastScore({ dast1: 'no', dast2: 'yes' })).toBe(0);
-  });
-
-  it.each([
-    [{ phq9: 'several-days' }, ['study nurse now']],
-    [{ ...all('phq', 3, 'nearly-every-day') }, []],
-    [{ ...all('phq', 3, 'nearly-every-day'), phq4: 'several-days' }, ['mental health']],
-    [{ raped: 'yes' }, ['gender-based violence']],
-    [{ phq9: 'declined', raped: 'declined' }, []],
-  ])('%j refers to %j', (values, expected) => {
-    const referrals = getReferrals(values);
-    expect(referrals).toHaveLength(expected.length);
-    expected.forEach((text, index) => expect(referrals[index]).toContain(text));
+describe('survey', () => {
+  it('has only the 66 questions the study team kept', () => {
+    const names = surveyGroups.flatMap(({ fields }) => fields.map(({ name }) => name));
+    expect(names).toHaveLength(66);
+    expect(names.filter((name) => /^(phq|audit|partner|child|mhmHands)/.test(name))).toEqual([]);
+    expect(names.filter((name) => name.startsWith('dast'))).toEqual(['dast1', 'dast2', 'dast10']);
   });
 
   it('lets any survey question be left blank', () => {
@@ -178,11 +145,16 @@ describe('record status', () => {
     );
   });
 
-  it('shows referrals on the record', () => {
-    expect(getAlerts(mockRecords[5]!)).toEqual([
-      'Referral needed: counselling or mental health support.',
-    ]);
-    expect(getAlerts(mockRecords[0]!)).toEqual([]);
+  it('warns on the record when the participant is not eligible', () => {
+    const record = mockRecords[0]!;
+    expect(getAlerts(record)).toEqual([]);
+    const screening = { ...record.sections.screening.values, agreesCup: 'no' };
+    expect(
+      getAlerts({
+        ...record,
+        sections: { ...record.sections, screening: { saved: 'complete', values: screening } },
+      }),
+    ).toEqual(['Not eligible: she does not agree to try menstrual cups.']);
   });
 
   it.each([

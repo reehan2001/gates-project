@@ -1,14 +1,12 @@
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Card from '@mui/material/Card';
-import CardActionArea from '@mui/material/CardActionArea';
 import LinearProgress from '@mui/material/LinearProgress';
 import Link from '@mui/material/Link';
-import { alpha } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import { Link as RouterLink } from 'react-router';
 import { AddParticipantDialog } from './AddParticipantDialog';
+import { CountCard } from './CountCard';
 import { Icon } from './Icon';
 import { Page } from './Page';
 import { PageCard } from './PageCard';
@@ -72,47 +70,14 @@ export function OverviewPage() {
         }}
       >
         {counted.map(({ status, icon, colour }) => (
-          <Card
+          <CountCard
             key={status}
-            sx={{
-              boxShadow: 'none',
-              transition: 'border-color 150ms, box-shadow 150ms',
-              '&:hover': { borderColor: 'primary.main', boxShadow: 2 },
-            }}
-          >
-            <CardActionArea
-              component={RouterLink}
-              to={`/dataloader/participants?status=${status}`}
-              sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.75, height: '100%' }}
-            >
-              <Box
-                aria-hidden
-                sx={(theme) => ({
-                  display: 'grid',
-                  placeItems: 'center',
-                  width: 42,
-                  height: 42,
-                  flexShrink: 0,
-                  borderRadius: 2,
-                  color: `${colour}.dark`,
-                  bgcolor: alpha(theme.palette[colour].main, 0.12),
-                })}
-              >
-                <Icon name={icon} />
-              </Box>
-              <Box sx={{ flexGrow: 1 }}>
-                <Typography component="span" variant="body2" sx={{ display: 'block' }}>
-                  {statusLabels[status]}
-                </Typography>
-                <Typography
-                  component="span"
-                  sx={{ display: 'block', fontSize: '1.5rem', fontWeight: 600, lineHeight: 1.2 }}
-                >
-                  {records.filter((record) => getStatus(record) === status).length}
-                </Typography>
-              </Box>
-            </CardActionArea>
-          </Card>
+            to={`/dataloader/participants?status=${status}`}
+            icon={icon}
+            colour={colour}
+            label={statusLabels[status]}
+            count={records.filter((record) => getStatus(record) === status).length}
+          />
         ))}
       </Box>
       <Box

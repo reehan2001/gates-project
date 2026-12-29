@@ -9,6 +9,7 @@ export function HomePage() {
   const { state } = useAuth();
   if (state.status !== 'signedIn' || !state.user.role) return null;
   if (state.user.role === 'DataLoader') return <Navigate to="/dataloader" replace />;
+  if (state.user.role === 'Doctor') return <Navigate to="/doctor" replace />;
 
   return (
     <MessagePage heading="Home">

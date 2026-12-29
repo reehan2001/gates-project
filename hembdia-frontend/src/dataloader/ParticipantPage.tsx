@@ -4,7 +4,9 @@ import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 import { useState } from 'react';
-import { Link as RouterLink, useNavigate, useParams } from 'react-router';
+import { Link as RouterLink, useParams } from 'react-router';
+import { BackLink } from '../components/BackLink';
+import { useGoToParent } from '../components/parentHistory';
 import { DeleteDialog } from './DeleteDialog';
 import { Icon } from './Icon';
 import { Page } from './Page';
@@ -40,16 +42,12 @@ const small = { minHeight: 34, px: 1.5, fontSize: '0.8125rem' };
 export function ParticipantPage() {
   const { studyId } = useParams();
   const { records, deleted } = useDataLoader();
-  const navigate = useNavigate();
+  const goToParent = useGoToParent();
   const record = records.find((item) => item.studyId === studyId);
   const [deleting, setDeleting] = useState(false);
   const [marking, setMarking] = useState<SectionKey | null>(null);
 
-  const back = (
-    <Link component={RouterLink} to="/dataloader/participants" variant="body2">
-      Back to participants
-    </Link>
-  );
+  const back = <BackLink to="/dataloader/participants">Back to participants</BackLink>;
 
   if (deleted.some((item) => item.studyId === studyId)) {
     return (
@@ -109,7 +107,7 @@ export function ParticipantPage() {
         <DeleteDialog
           studyId={record.studyId}
           onClose={() => setDeleting(false)}
-          onDeleted={() => void navigate('/dataloader/participants')}
+          onDeleted={() => void goToParent('/dataloader/participants')}
         />
       )}
       {record.submission === 'returned' && record.returnNote && (

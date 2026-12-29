@@ -1,5 +1,4 @@
 import { getIneligibleReasons } from './crf/screening';
-import { getReferrals } from './crf/survey';
 import type { Values } from './fields';
 import { checkForm, fieldLabel, forms, type FormKey } from './forms';
 
@@ -40,10 +39,10 @@ export interface HistoryEntry {
   reason?: string;
 }
 
-/** A message to the Data Loader from another role. */
+/** A message from another role. */
 export interface Notification {
   id: string;
-  from: 'Doctor' | 'Admin';
+  from: 'Doctor' | 'Data Loader' | 'Admin';
   text: string;
   /** ISO date and time. */
   at: string;
@@ -161,12 +160,9 @@ export function getUrgent(records: readonly ParticipantRecord[]): ParticipantRec
     .sort((a, b) => order(a) - order(b) || a.updated.localeCompare(b.updated));
 }
 
-/** Warnings about the person rather than the data: eligibility and referrals. */
+/** Warnings about the person rather than the data, such as not being eligible. */
 export function getAlerts({ sections }: ParticipantRecord): string[] {
-  return [
-    ...getIneligibleReasons(sections.screening.values ?? {}),
-    ...getReferrals(sections.survey.values ?? {}),
-  ];
+  return getIneligibleReasons(sections.screening.values ?? {});
 }
 
 const STUDY_ID_PREFIX = 'KEN-';
@@ -191,3 +187,5 @@ const dateTimeFormat = new Intl.DateTimeFormat('en-GB', {
 
 export const formatDate = (iso: string) => dateFormat.format(new Date(iso));
 export const formatDateTime = (iso: string) => dateTimeFormat.format(new Date(iso));
+/** For times typed in a form, which are Kisumu time without a zone. */
+export const formatTypedTime = (value: string) => formatDateTime(`${value}:00+03:00`);

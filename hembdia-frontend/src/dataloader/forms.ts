@@ -1,6 +1,6 @@
 import { examGroups } from './crf/exam';
 import { getIneligibleReasons, screeningGroups } from './crf/screening';
-import { getReferrals, surveyGroups } from './crf/survey';
+import { surveyGroups } from './crf/survey';
 import {
   checkFields,
   hoursBetween,
@@ -331,7 +331,6 @@ const screening: SectionForm = {
 const survey: SectionForm = {
   groups: surveyGroups,
   skippable: true,
-  compare: (values) => ({ warnings: getReferrals(values) }),
 };
 
 const exam: SectionForm = { groups: examGroups };

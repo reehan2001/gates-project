@@ -32,8 +32,8 @@ const labelStyle = {
 };
 const optionStyle = { '& .MuiFormControlLabel-label': { fontSize: '0.875rem' }, mr: 2 };
 
-/** "None" and "Declined" cannot be combined with other answers. */
-const ALONE = ['none', 'declined'];
+/** "None", "Declined" and "Not known yet" cannot be combined with other answers. */
+const ALONE = ['none', 'declined', 'not-known-yet'];
 
 function toggle(chosen: string[], item: string): string {
   if (chosen.includes(item)) return chosen.filter((other) => other !== item).join(',');

@@ -6,7 +6,9 @@ import Link from '@mui/material/Link';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useEffect, useRef, useState } from 'react';
-import { Link as RouterLink, useBlocker, useNavigate, useParams } from 'react-router';
+import { useBlocker, useParams } from 'react-router';
+import { BackLink } from '../components/BackLink';
+import { useGoToParent } from '../components/parentHistory';
 import { AppDialog } from './AppDialog';
 import { checkFields, cleanValues, visibleFields, type Errors, type Values } from './fields';
 import { FieldInput } from './FieldInput';
@@ -30,9 +32,7 @@ export function SectionPage() {
   if (!record || !isFormKey(section)) {
     return (
       <Page title="Form not found">
-        <Link component={RouterLink} to="/dataloader/participants">
-          Back to participants
-        </Link>
+        <BackLink to="/dataloader/participants">Back to participants</BackLink>
       </Page>
     );
   }
@@ -52,7 +52,7 @@ const idsOf = (images: readonly UltrasoundImage[] = []) => images.map(({ id }) =
 
 function SectionEditor({ record, formKey }: { record: ParticipantRecord; formKey: SectionKey }) {
   const { run } = useDataLoader();
-  const navigate = useNavigate();
+  const goToParent = useGoToParent();
   const form = forms[formKey];
   const { studyId } = record;
   const label = sectionLabel(formKey);
@@ -155,7 +155,7 @@ function SectionEditor({ record, formKey }: { record: ParticipantRecord; formKey
       return;
     }
     if (wasComplete && !changed) {
-      await navigate(recordPath);
+      await goToParent(recordPath);
       return;
     }
 
@@ -173,7 +173,7 @@ function SectionEditor({ record, formKey }: { record: ParticipantRecord; formKey
     setSaving(null);
     if (ok) {
       leaving.current = true;
-      await navigate(recordPath);
+      await goToParent(recordPath);
     }
   }
 
@@ -200,11 +200,7 @@ function SectionEditor({ record, formKey }: { record: ParticipantRecord; formKey
           {studyId}
         </Typography>
       }
-      actions={
-        <Link component={RouterLink} to={recordPath} variant="body2">
-          Back to {studyId}
-        </Link>
-      }
+      actions={<BackLink to={recordPath}>Back to {studyId}</BackLink>}
     >
       <Card
         component="form"

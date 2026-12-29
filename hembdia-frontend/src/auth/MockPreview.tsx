@@ -17,7 +17,10 @@ export function MockPreview({ role }: { role: Role }) {
     <AuthContext
       value={{
         ...auth,
-        state: { status: 'signedIn', user: { name: 'Test user', role } },
+        state: {
+          status: 'signedIn',
+          user: { name: 'Test user', role, canSeeBiomarkers: role === 'Doctor' },
+        },
         signOut: async () => {
           await navigate('/login');
         },

@@ -27,9 +27,6 @@ export const sampleValues: Record<SectionKey, Values> = {
     recentPeriod: 'yes',
     bleedingDays: '8',
     flow: 'heavy',
-    phq1: 'several-days',
-    phq2: 'not-at-all',
-    audit1: 'never',
     dast1: 'no',
   },
   exam: {
@@ -170,16 +167,6 @@ export const mockRecords: ParticipantRecord[] = [
     ultrasound: { saved: 'none', unavailableReason: 'Participant declined' },
   }),
   createRecord('KEN-006', on(18), {
-    survey: {
-      saved: 'complete',
-      values: {
-        ...sampleValues.survey,
-        phq1: 'nearly-every-day',
-        phq2: 'nearly-every-day',
-        phq3: 'nearly-every-day',
-        phq4: 'several-days',
-      },
-    },
     cupVolume: missing,
   }),
   createRecord('KEN-007', on(18)),

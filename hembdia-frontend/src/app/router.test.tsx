@@ -39,7 +39,8 @@ describe('signed out', () => {
 });
 
 describe.each(ROLES)('signed in as %s', (role) => {
-  const home = role === 'DataLoader' ? 'Overview' : 'Home';
+  const hasWorkspace = role === 'DataLoader' || role === 'Doctor';
+  const home = hasWorkspace ? 'Overview' : 'Home';
 
   it.each([
     ['/', home],
@@ -54,12 +55,12 @@ describe.each(ROLES)('signed in as %s', (role) => {
   });
 
   it('shows the name and role, and signs out to the login page', async () => {
-    // Mock mode would reopen the Data Loader preview after signing out.
+    // Mock mode would reopen the preview after signing out.
     vi.stubEnv('VITE_AUTH_MODE', 'msal');
     const router = renderApp('/', serviceFor(role));
     expect(await screen.findByText(/Test user$/)).toBeInTheDocument();
     expect(screen.getByText(new RegExp(`${roleLabels[role]}$`))).toBeInTheDocument();
-    if (role === 'DataLoader') {
+    if (hasWorkspace) {
       await userEvent.click(screen.getByRole('button', { name: /Account menu/ }));
       await userEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }));
     } else {
@@ -90,7 +91,7 @@ describe('signed in with no role', () => {
 });
 
 describe('sign-out problems', () => {
-  it.each(['Doctor', null] as const)(
+  it.each(['Viewer', null] as const)(
     'tells role %s when sign-out fails, then retries',
     async (role) => {
       const signOut = vi.fn(async () => {});

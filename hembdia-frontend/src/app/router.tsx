@@ -11,6 +11,14 @@ import { ParticipantPage } from '../dataloader/ParticipantPage';
 import { ParticipantsPage } from '../dataloader/ParticipantsPage';
 import { RecycleBinPage } from '../dataloader/RecycleBinPage';
 import { SectionPage } from '../dataloader/SectionPage';
+import { RequireBiomarkerAccess } from '../doctor/RequireBiomarkerAccess';
+import { BiomarkerFormPage } from '../doctor/BiomarkerFormPage';
+import { BiomarkersPage } from '../doctor/BiomarkersPage';
+import { DiagnosisPage } from '../doctor/DiagnosisPage';
+import { DoctorLayout } from '../doctor/DoctorLayout';
+import { DoctorOverviewPage } from '../doctor/DoctorOverviewPage';
+import { PatientPage } from '../doctor/PatientPage';
+import { PatientsPage } from '../doctor/PatientsPage';
 import { CreateAccountPage } from '../pages/CreateAccountPage';
 import { HomePage } from '../pages/HomePage';
 import { LoginPage } from '../pages/LoginPage';
@@ -54,6 +62,38 @@ export const routes: RouteObject[] = [
                   { path: 'issues', element: <IssuesPage /> },
                   { path: 'import', element: <ImportPage /> },
                   { path: 'recycle-bin', element: <RecycleBinPage /> },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    element: <MockPreview role="Doctor" />,
+    children: [
+      {
+        element: <RequireAuth allow="role" />,
+        children: [
+          {
+            element: <RequireRole roles={['Doctor']} />,
+            children: [
+              {
+                path: '/doctor',
+                element: <DoctorLayout />,
+                children: [
+                  { index: true, element: <DoctorOverviewPage /> },
+                  { path: 'patients', element: <PatientsPage /> },
+                  { path: 'patients/:studyId', element: <PatientPage /> },
+                  { path: 'patients/:studyId/diagnosis', element: <DiagnosisPage /> },
+                  {
+                    element: <RequireBiomarkerAccess />,
+                    children: [
+                      { path: 'biomarkers', element: <BiomarkersPage /> },
+                      { path: 'patients/:studyId/biomarkers', element: <BiomarkerFormPage /> },
+                    ],
+                  },
                 ],
               },
             ],

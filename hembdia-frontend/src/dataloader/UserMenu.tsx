@@ -8,6 +8,7 @@ import Snackbar from '@mui/material/Snackbar';
 import Typography from '@mui/material/Typography';
 import { useRef, useState } from 'react';
 import type { AuthUser } from '../auth/AuthService';
+import { displayName } from '../auth/displayName';
 import { roleLabels } from '../auth/roles';
 import { useAuth } from '../auth/useAuth';
 import { HiddenText } from './HiddenText';
@@ -63,11 +64,11 @@ export function UserMenu({ user }: { user: AuthUser }) {
           aria-hidden
           sx={{ width: 36, height: 36, fontSize: '0.875rem', bgcolor: 'primary.main' }}
         >
-          {getInitials(user.name)}
+          {getInitials(user.name.replace(/^dr\b\.?\s*/i, ''))}
         </Avatar>
         <Box sx={{ display: { xs: 'none', sm: 'block' }, textAlign: 'left' }}>
           <Typography variant="body2" sx={{ fontWeight: 600, lineHeight: 1.3 }}>
-            {user.name}
+            {displayName(user)}
           </Typography>
           <Typography variant="caption" color="textSecondary" sx={{ lineHeight: 1.3 }}>
             {user.role && roleLabels[user.role]}

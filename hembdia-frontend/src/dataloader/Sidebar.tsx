@@ -6,20 +6,21 @@ import { NavLink } from 'react-router';
 import logo from '../assets/hembdia-logo.svg';
 import { Icon, type IconName } from './Icon';
 
-const links: { to: string; label: string; icon: IconName; end?: boolean }[] = [
-  { to: '/dataloader', label: 'Overview', icon: 'overview', end: true },
-  { to: '/dataloader/participants', label: 'Participants', icon: 'participants' },
-  { to: '/dataloader/issues', label: 'Issues', icon: 'issues' },
-  { to: '/dataloader/import', label: 'Import', icon: 'import' },
-  { to: '/dataloader/recycle-bin', label: 'Recycle bin', icon: 'trash' },
-];
+export interface MenuLink {
+  to: string;
+  label: string;
+  icon: IconName;
+  end?: boolean;
+  /** How many items need work. Shown beside the label when above zero. */
+  count?: number;
+}
 
 /** Navy menu at the side, or across the top on narrow screens. */
-export function Sidebar({ issueCount }: { issueCount: number }) {
+export function Sidebar({ label: menuLabel, links }: { label: string; links: MenuLink[] }) {
   return (
     <Box
       component="nav"
-      aria-label="Data Loader"
+      aria-label={menuLabel}
       sx={{
         bgcolor: 'menu',
         color: 'common.white',
@@ -39,11 +40,11 @@ export function Sidebar({ issueCount }: { issueCount: number }) {
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: 'repeat(5, 1fr)', md: '1fr' },
+          gridTemplateColumns: { xs: `repeat(${links.length}, 1fr)`, md: '1fr' },
           gap: 0.5,
         }}
       >
-        {links.map(({ to, label, icon, end }) => (
+        {links.map(({ to, label, icon, end, count = 0 }) => (
           <ButtonBase
             key={to}
             component={NavLink}
@@ -66,7 +67,7 @@ export function Sidebar({ issueCount }: { issueCount: number }) {
           >
             <Icon name={icon} />
             {label}
-            {to.endsWith('issues') && issueCount > 0 && (
+            {count > 0 && (
               <Box
                 component="span"
                 sx={{
@@ -79,7 +80,7 @@ export function Sidebar({ issueCount }: { issueCount: number }) {
                   color: 'secondary.contrastText',
                 }}
               >
-                {issueCount}
+                {count}
               </Box>
             )}
           </ButtonBase>
