@@ -1,0 +1,15 @@
+node_modules
+dist
+coverage
+*.log
+
+# Local settings
+.env.local
+.env.*.local
+
+# Editors and operating systems
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
